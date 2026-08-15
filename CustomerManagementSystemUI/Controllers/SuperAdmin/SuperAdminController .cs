@@ -22,6 +22,7 @@ namespace CustomerManagementSystemUI.Controllers.SuperAdmin
             return View();
         }
 
+        //[Authorize(Roles = "SuperAdmin")]
         [HttpGet]
         public async Task<IActionResult> GetAllData()
         {
@@ -31,8 +32,8 @@ namespace CustomerManagementSystemUI.Controllers.SuperAdmin
 
             return Json(new
             {
-                users,
-                roles
+                users= users,
+               roles=  roles
             });
         }
 
@@ -41,7 +42,7 @@ namespace CustomerManagementSystemUI.Controllers.SuperAdmin
         {
             var result = await _repo.AssignRoleAsync(dto);
 
-            return Json(result);
+            return Json(new { success = result });
         }
 
         [HttpDelete]
@@ -49,7 +50,7 @@ namespace CustomerManagementSystemUI.Controllers.SuperAdmin
         {
             var result = await _repo.RemoveRoleAsync(id);
 
-            return Json(result);
+            return Json(new { success = result });
         }
     }
 }

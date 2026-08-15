@@ -34,7 +34,10 @@ namespace CustomerManagementSystemAPI.Controllers
         public async Task<IActionResult> Assign([FromBody] AssignRoleDto dto)
         {
             var result = await _repo.AssignRoleAsync(dto);
-            return result ? Ok("Role assigned.") : BadRequest("Already assigned or invalid.");
+            if (!result)
+                return BadRequest("Unable to assign role.");
+            return Ok(true);
+            //return result ? Ok("Role assigned.") : BadRequest("Already assigned or invalid.");
         }
 
         [HttpDelete("remove/{userRoleId}")]

@@ -9,6 +9,9 @@
     <link rel="stylesheet" href="~/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/lineicons.css" />
     <link rel="stylesheet" href="~/css/main.css" />
+    <script src="~/lib/jquery/dist/jquery.min.js"> </script>
+
+    <script src="~/js/ui_js/dynamic_menu.js"></script>
 
     @await RenderSectionAsync("Styles", required: false)
 </head>
@@ -26,7 +29,11 @@
             </a>
         </div>
         <nav class="sidebar-nav">
-            <ul>
+           <ul id="dynamicMenu">
+            
+           </ul>
+
+           @*  <ul>
                 <li class="nav-item">
                     <a asp-controller="Home" asp-action="Home">
                         <span class="icon">
@@ -47,7 +54,7 @@
                         <span class="text">Attendance</span>
                     </a>
                 </li>
-            </ul>
+            </ul> *@
         </nav>
     </aside>
     <div class="overlay"></div>
@@ -60,7 +67,7 @@
     <!-- Include your JS files from wwwroot -->
     <script src="~/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/main.js"></script>
-
+     
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

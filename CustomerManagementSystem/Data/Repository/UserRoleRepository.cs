@@ -41,44 +41,192 @@ namespace CustomerManagementSystemAPI.Data.Repository
                     FkRoleId = ur.FkRoleId,
                     RoleName = ur.FkRole.RoleName
                 }).ToListAsync();
+
+        #region AssignRole
         public async Task<bool> AssignRoleAsync(AssignRoleDto dto)
         {
-            // Duplicate check
-            bool exists = await _context.UserRoles
-                .AnyAsync(ur => ur.FkUserId == dto.UserId && ur.FkRoleId == dto.RoleId);
-            if (exists) return false;
+            var existing = await _context.UserRoles
 
-            await _context.UserRoles.AddAsync(new UserRole
+                .FirstOrDefaultAsync(ur =>
+                    ur.FkUserId == dto.UserId);
+
+            if (existing != null)
             {
-                FkUserId = dto.UserId,
-                FkRoleId = dto.RoleId
-            });
+                // UPDATE
+                //existing.FkRoleId = dto.RoleId;
+                // Same role already assigned
+                if (existing.FkRoleId == dto.RoleId)
+                {
+                    return true;
+                }
+
+                // Update existing role
+                existing.FkRoleId = dto.RoleId;
+
+                await _context.SaveChangesAsync();
+
+                return true;
+            }
+            // No role exists -> Insert new role
+            //var userRole = new UserRole
+            //{
+            //    FkUserId = dto.UserId,
+            //    FkRoleId = dto.RoleId
+            //};
+            else
+            {
+                // INSERT
+                await _context.UserRoles.AddAsync(
+                    new UserRole
+                    {
+                        FkUserId = dto.UserId,
+                        FkRoleId = dto.RoleId
+                    });
+            }
+
             return await _context.SaveChangesAsync() > 0;
         }
+        #endregion
+        #region Commented AssignRole only Insert Logic
+        //public async Task<bool> AssignRoleAsync(AssignRoleDto dto)
+        //{
+        //    // Duplicate check
+        //    bool exists = await _context.UserRoles
+        //        .AnyAsync(ur => ur.FkUserId == dto.UserId && ur.FkRoleId == dto.RoleId);
+        //    if (exists) return false;
 
+        //    await _context.UserRoles.AddAsync(new UserRole
+        //    {
+        //        FkUserId = dto.UserId,
+        //        FkRoleId = dto.RoleId
+        //    });
+        //    return await _context.SaveChangesAsync() > 0;
+        //}
+        #endregion
+
+        #region RemoveRole
         public async Task<bool> RemoveRoleAsync(int userRoleId)
         {
-            var record = await _context.UserRoles.FindAsync(userRoleId);
-            if (record == null) return false;
-            _context.UserRoles.Remove(record);
+            var userRole = await _context.UserRoles .FirstOrDefaultAsync(x => x.UserRoleId == userRoleId);
+
+            if (userRole == null)
+                return false;
+
+            _context.UserRoles.Remove(userRole);
+
             return await _context.SaveChangesAsync() > 0;
         }
+        //public async Task<bool> RemoveRoleAsync(int userRoleId)
+        //{
+        //    var record = await _context.UserRoles.FindAsync(userRoleId);
+        //    if (record == null) return false;
+        //    _context.UserRoles.Remove(record);
+        //    return await _context.SaveChangesAsync() > 0;
+        //}
 
-        public async Task<IEnumerable<UserListDto>> GetAllUsersWithRolesAsync()
+        #endregion
+
+        #region Commented GetAllEmployees from Employees table
+        //public async Task<IEnumerable<EmployeeListDto>> GetAllEmployeesAsync()
+        //{
+        //    var result = await _context.Employees
+        //        .Include(e => e.FkDepartment)
+        //        .Include(e => e.FkDesignation)
+        //        .Include(e => e.FkUser)
+        //            .ThenInclude(u => u.UserRoles)
+        //                .ThenInclude(ur => ur.FkRole)
+        //        .Where(e => !e.IsDeleted)
+        //        .Select(e => new EmployeeListDto
+        //        {
+        //            EmployeeId = e.EmployeeId,
+        //            FkUserId = e.FkUserId,
+
+        //            EmployeeCode = e.EmployeeCode,
+        //            FullName = e.FullName,
+
+        //            PersonalEmail = e.PersonalEmail,
+        //            PhoneNumber = e.PhoneNumber,
+
+        //            EmploymentType = e.EmploymentType,
+        //            JoiningDate = e.JoiningDate,
+
+        //            IsActive = e.IsActive,
+
+        //            DepartmentName = e.FkDepartment != null
+        //                ? e.FkDepartment.DepartmentName
+        //                : "N/A",
+
+        //            DesignationName = e.FkDesignation != null
+        //                ? e.FkDesignation.DesignationName
+        //                : "N/A",
+
+        //            Roles = e.FkUser.UserRoles
+        //                .Select(ur => ur.FkRole.RoleName)
+        //                .ToList()
+        //        })
+        //        .ToListAsync();
+
+        //    return result;
+        //}
+        #endregion
+
+        #region Commented GetAllUsersWithRolesAsync from users table
+        public async Task<List<UserListDto>> GetAllUsersWithRolesAsync()
         {
             var result = await _context.Users
-          .Include(u => u.UserRoles).ThenInclude(ur => ur.FkRole)
-          .Include(u => u.FkClient)
-          .Select(u => new UserListDto
-          {
-              UserId = u.UserId,
-              UserName = u.UserName,
-              UserEmail = u.UserEmail,
-              IsActive = u.IsActive ?? false,
-              ClientType = u.FkClient != null ? u.FkClient.ClientType : "N/A",
-              Roles = u.UserRoles.Select(ur => ur.FkRole.RoleName).ToList()
-          }).ToListAsync();
+
+                .Include(u => u.UserRoles)
+                .ThenInclude(ur => ur.FkRole)
+
+                .Include(u => u.FkClient)
+
+                .Select(u => new UserListDto
+                {
+                    UserId = u.UserId,
+
+                    UserName = u.UserName,
+
+                    UserEmail = u.UserEmail,
+
+                    IsActive = u.IsActive ?? false,
+
+                    ClientType = u.FkClient != null
+                        ? u.FkClient.ClientType
+                        : "N/A",
+
+                    Roles = u.UserRoles.Select(ur => new UserRoleDto
+                    {
+                        UserRoleId = ur.UserRoleId,
+
+                        RoleId = ur.FkRoleId,
+
+                        RoleName = ur.FkRole.RoleName
+
+                    }).ToList()
+
+                })
+
+                .ToListAsync();
+
             return result;
         }
-}
+        //public async Task<IEnumerable<UserListDto>> GetAllUsersWithRolesAsync()
+        //{
+        //    var result = await _context.Users
+        //  .Include(u => u.UserRoles).ThenInclude(ur => ur.FkRole)
+        //  .Include(u => u.FkClient)
+        //  .Select(u => new UserListDto
+        //  {
+        //      UserId = u.UserId,
+        //      UserName = u.UserName,
+        //      UserEmail = u.UserEmail,
+        //      IsActive = u.IsActive ?? false,
+        //      ClientType = u.FkClient != null ? u.FkClient.ClientType : "N/A",
+        //      Roles = u.UserRoles.Select(ur => ur.FkRole.RoleName).ToList(),
+
+        //  }).ToListAsync();
+        //    return result;
+        //}
+        #endregion
+    }
 }

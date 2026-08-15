@@ -17,6 +17,15 @@
         public decimal? BasicSalary { get; set; }
 
         public bool IsActive { get; set; }
+
+        public int FkUserId { get; set; }
+
+
+        public string? PersonalEmail { get; set; }
+        public string? PhoneNumber { get; set; }
+
+        public DateOnly JoiningDate { get; set; }
+        public List<string> Roles { get; set; } = new();
     }
 
 }

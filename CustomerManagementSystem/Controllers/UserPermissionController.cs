@@ -28,7 +28,9 @@ namespace CustomerManagementSystemAPI.Controllers
         [HttpGet("menu/{userId}")]
         public async Task<IActionResult> GetMenu(int userId)
         {
-            return Ok(await _repo.GetUserMenuAsync(userId));
+            var result = await _repo.GetUserMenuAsync(userId);
+
+            return Ok(result);
         }
 
         [HttpPost("assign")]

@@ -65,8 +65,7 @@ builder.Services.AddScoped<ISuperAdminRepository, SuperAdminRepository>();
 builder.Services.AddScoped<IAdminRepository, AdminRepository>();
 builder.Services.AddScoped<IUserRoleRepository, UserRoleRepository>();
 builder.Services.AddScoped<IRoleRepository, RoleRepository>();
-
-
+builder.Services.AddScoped<IUserPermissionRepository, UserPermissionRepository>();
 var app = builder.Build();
 
 if (!app.Environment.IsDevelopment())

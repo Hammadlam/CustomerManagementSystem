@@ -18,12 +18,16 @@ namespace CustomerManagementSystemUI.Data.Repository
         {
             var client = _api.CreateClient();
 
-            var response = await client.GetFromJsonAsync<List<RoleDto>>
-            (
-                "api/userrole/roles"
-            );
+            //var response = await client.GetFromJsonAsync<List<RoleDto>>
+            //(
+            //    "api/userrole/roles"
+            //);
+            var response = await client.GetAsync($"{ApiUtility.BaseUrl}userrole/roles");
+            response.EnsureSuccessStatusCode();
 
-            return response ?? new List<RoleDto>();
+            return await response.Content
+                .ReadFromJsonAsync<List<RoleDto>>()
+                ?? new List<RoleDto>();
         }
     }
 }

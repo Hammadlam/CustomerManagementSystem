@@ -7,6 +7,7 @@
         public string UserName { get; set; }
         public string UserEmail { get; set; }
         public int FkRoleId { get; set; }
+        public int RoleId { get; set; }
         public string RoleName { get; set; }
         //public int UserRoleId { get; set; }
 

@@ -2,7 +2,8 @@
 {
     public class AssignPermissionDto
     {
-        public int UserId { get; set; }
+        //public int UserId { get; set; }
+        public string FkEmployeeCode { get; set; } = string.Empty;
 
         public int ModuleId { get; set; }
 

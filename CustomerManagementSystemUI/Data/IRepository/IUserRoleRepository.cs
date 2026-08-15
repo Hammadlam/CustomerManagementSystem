@@ -5,9 +5,16 @@ namespace CustomerManagementSystemUI.Data.IRepository
     public interface IUserRoleRepository
     {
         Task<List<UserListDto>> GetAllUsersWithRolesAsync();
+        //Task<IEnumerable<EmployeeListDto>> GetAllEmployeesAsync();
+
+        Task<List<UserRoleDto>> GetAllAsync();
+
+        Task<List<UserRoleDto>> GetByUserIdAsync(int userId);
+
+        Task<List<RoleDto>> GetRolesAsync();
 
         Task<bool> AssignRoleAsync(AssignRoleDto dto);
 
-        Task<bool> RemoveRoleAsync(int id);
+        Task<bool> RemoveRoleAsync(int userRoleId);
     }
 }
