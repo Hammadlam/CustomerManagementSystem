@@ -50,7 +50,7 @@ public partial class ManagementSystemDbContext : DbContext
     public virtual DbSet<UserRole> UserRoles { get; set; }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
- => optionsBuilder.UseSqlServer("Data Source=localhost;Initial Catalog=CustomerManagementSystem;Integrated Security=True;Trust Server Certificate=True");
+  => optionsBuilder.UseSqlServer("Data Source=localhost;Initial Catalog=CustomerManagementSystem;Integrated Security=True;Trust Server Certificate=True");
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -164,6 +164,10 @@ public partial class ManagementSystemDbContext : DbContext
             entity.Property(e => e.PostalCode).HasMaxLength(20);
             entity.Property(e => e.ProfileImage).HasMaxLength(500);
             entity.Property(e => e.UpdatedAt).HasColumnType("datetime");
+
+            entity.HasOne(d => d.FkClient).WithMany(p => p.Employees)
+                .HasForeignKey(d => d.FkClientId)
+                .HasConstraintName("FK_Employees_Clients");
 
             entity.HasOne(d => d.FkDepartment).WithMany(p => p.Employees)
                 .HasForeignKey(d => d.FkDepartmentId)

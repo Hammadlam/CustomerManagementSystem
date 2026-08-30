@@ -71,11 +71,15 @@ public partial class Employee
 
     public DateTime? UpdatedAt { get; set; }
 
+    public int? FkClientId { get; set; }
+
     public virtual ICollection<Attendance> Attendances { get; set; } = new List<Attendance>();
 
     public virtual ICollection<EmployeeLeaf> EmployeeLeaves { get; set; } = new List<EmployeeLeaf>();
 
     public virtual ICollection<EmployeePayroll> EmployeePayrolls { get; set; } = new List<EmployeePayroll>();
+
+    public virtual Client? FkClient { get; set; }
 
     public virtual Department FkDepartment { get; set; } = null!;
 

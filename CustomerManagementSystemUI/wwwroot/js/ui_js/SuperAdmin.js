@@ -3,7 +3,9 @@ let currentRoles = [];
 $(document).ready(function () {
 
     loadSuperAdminData();
-
+    loadClients();
+    renderUsers();
+    checkMyClient();
     $("#btnAssignRole").click(function () {
         assignRole();
     });
@@ -80,6 +82,72 @@ function loadSuperAdminData() {
     });
 }
 
+function loadClients() {
+
+    $.ajax({
+
+        url: '/Client/GetAll',
+
+        type: 'GET',
+
+        dataType: 'json',
+
+        success: function (response) {
+
+            console.log("Clients:", response);
+
+            currentClients = response || [];
+
+            populateClients(currentClients);
+
+            //renderUsers(currentUsers);
+        },
+
+        error: function (xhr) {
+
+            console.error(
+                "Clients Load Error:",
+                xhr.status,
+                xhr.responseText
+            );
+
+            alert("Unable to load clients.");
+        }
+    });
+}
+
+function populateClients(clients) {
+
+    const select = $("#clientSelect");
+
+    select.empty();
+
+    select.append(`
+        <option value="">
+            Select Client
+        </option>
+    `);
+
+    if (!clients || clients.length === 0) {
+
+        console.log("No clients received.");
+
+        return;
+    }
+
+    clients.forEach(function (client) {
+
+        select.append(`
+            <option value="${client.clientId}">
+                ${escapeHtml(client.clientName)}
+                -
+                ${escapeHtml(client.clientType || "")}
+            </option>
+        `);
+
+    });
+}
+
 function populateUsers(users) {
 
     const select = $("#userSelect");
@@ -134,6 +202,7 @@ function populateRoles(roles) {
         `);
     });
 }
+
 //function populateUsers(users) {
 
 //    const select = $("#userSelect");
@@ -240,6 +309,7 @@ function populateRoles(roles) {
 //    });
 //}
 
+
 function renderUsers(users) {
 
     const table = $("#userTable");
@@ -305,7 +375,7 @@ function renderUsers(users) {
                 </td>
 
                 <td>
-                    ${escapeHtml(user.clientType)}
+                    ${escapeHtml(user.clientName)}
                 </td>
 
                 <td>
@@ -335,6 +405,7 @@ function renderUsers(users) {
 
     });
 }
+
 function editUserRole(userId) {
 
     const user = currentUsers.find(
@@ -474,24 +545,26 @@ function saveUserRole(userId) {
 
 function assignRole() {
 
-    const userId =
-        parseInt($("#userSelect").val());
+    const userId = parseInt($("#userSelect").val());
 
-    const roleId =
-        parseInt($("#roleSelect").val());
+    const roleId = parseInt($("#roleSelect").val());
+
+    const clientValue = $("#clientSelect").val();
+
+    const clientId = clientValue
+        ? parseInt(clientValue)
+        : null;
 
 
     if (!userId) {
 
         alert("Please select a user.");
-
         return;
     }
 
     if (!roleId) {
 
         alert("Please select a role.");
-
         return;
     }
 
@@ -500,8 +573,13 @@ function assignRole() {
 
         userId: userId,
 
-        roleId: roleId
+        roleId: roleId,
+
+        clientId: clientId
     };
+
+
+    console.log("Assign Role DTO:", data);
 
 
     $.ajax({
@@ -511,6 +589,8 @@ function assignRole() {
         type: 'POST',
 
         contentType: 'application/json',
+
+        dataType: 'json',
 
         data: JSON.stringify(data),
 
@@ -523,32 +603,28 @@ function assignRole() {
                 loadSuperAdminData();
 
                 $("#userSelect").val("");
-
                 $("#roleSelect").val("");
 
             }
             else {
 
-                alert(
-                    "Role could not be assigned. It may already be assigned."
-                );
-
+                alert("Unable to assign role.");
             }
-
         },
 
         error: function (xhr) {
 
             console.error(
                 "AssignRole Error:",
+                xhr.status,
                 xhr.responseText
             );
 
             alert("Error while assigning role.");
         }
-
     });
 }
+
 function escapeHtml(value) {
 
     if (value === null || value === undefined)
@@ -561,6 +637,130 @@ function escapeHtml(value) {
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#039;");
 }
+
+function checkMyClient() {
+
+    const clientSelect = $("#clientSelect");
+
+    // Default: enabled
+    clientSelect.prop("disabled", false);
+
+    $.ajax({
+
+        url: '/SuperAdmin/GetMyClient',
+
+        type: 'GET',
+
+        dataType: 'json',
+
+        success: function (response) {
+
+            console.log("My Client Response:", response);
+
+            if (!response.success) {
+                clientSelect.prop("disabled", false);
+
+                return;
+            }
+
+            // CLIENT EXISTS
+            if (
+                response.hasClient === true &&
+                response.clientId != null
+            ) {
+
+                clientSelect.val(response.clientId);
+
+                clientSelect.prop("disabled", true);
+
+                console.log(
+                    "Client assigned. Dropdown disabled."
+                );
+
+            }
+            else {
+
+                // NO CLIENT
+                clientSelect.val("");
+
+                clientSelect.prop("disabled", false);
+
+                console.log(
+                    "No client assigned. Dropdown enabled."
+                );
+            }
+        },
+
+        error: function (xhr) {
+
+            console.error(
+                "GetMyClient Error:",
+                xhr.status,
+                xhr.responseText
+            );
+
+            clientSelect.prop("disabled", false);
+        }
+    });
+}
+
+//function checkMyClient() {
+
+//    $.ajax({
+
+//        url: '/SuperAdmin/GetMyClient',
+
+//        type: 'GET',
+
+//        dataType: 'json',
+
+//        success: function (response) {
+
+//            const clientSelect = $("#clientSelect");
+
+//            if (!response.success) {
+
+//                clientSelect.prop("disabled", true);
+
+//                return;
+//            }
+
+//            if (response.hasClient) {
+
+//                // Client already assigned
+//                clientSelect.val(response.clientId);
+
+//                clientSelect.prop("disabled", true);
+
+//                console.log(
+//                    "Client already assigned:",
+//                    response.clientId
+//                );
+
+//            }
+//            else {
+
+//                // No client assigned
+//                clientSelect.prop("disabled", false);
+
+//                console.log(
+//                    "No client assigned. Client selection enabled."
+//                );
+//            }
+//        },
+
+//        error: function (xhr) {
+
+//            console.error(
+//                "GetMyClient Error:",
+//                xhr.status,
+//                xhr.responseText
+//            );
+
+//            $("#clientSelect").prop("disabled", true);
+//        }
+//    });
+//}
 //$(document).ready(function () {
 //    loadData();
 //});

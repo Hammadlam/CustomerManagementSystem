@@ -44,49 +44,77 @@ namespace CustomerManagementSystemAPI.Data.Repository
 
         #region AssignRole
         public async Task<bool> AssignRoleAsync(AssignRoleDto dto)
-        {
-            var existing = await _context.UserRoles
+        {   // USER CHECK
+            var user = await _context.Users
+                .FirstOrDefaultAsync(u =>
+                    u.UserId == dto.UserId);
+
+            if (user == null)
+                return false;
+
+            if (dto.ClientId.HasValue)
+            {
+                user.FkClientId = dto.ClientId.Value;
+            }
+
+            // ROLE INSERT / UPDATE
+            var existingRole = await _context.UserRoles
 
                 .FirstOrDefaultAsync(ur =>
                     ur.FkUserId == dto.UserId);
 
-            if (existing != null)
+
+            if (existingRole != null)
             {
-                // UPDATE
-                //existing.FkRoleId = dto.RoleId;
-                // Same role already assigned
-                if (existing.FkRoleId == dto.RoleId)
+                // Same role
+                if (existingRole.FkRoleId != dto.RoleId)
                 {
-                    return true;
+                    existingRole.FkRoleId = dto.RoleId;
                 }
-
-                // Update existing role
-                existing.FkRoleId = dto.RoleId;
-
-                await _context.SaveChangesAsync();
-
-                return true;
             }
-            // No role exists -> Insert new role
-            //var userRole = new UserRole
-            //{
-            //    FkUserId = dto.UserId,
-            //    FkRoleId = dto.RoleId
-            //};
             else
             {
-                // INSERT
-                await _context.UserRoles.AddAsync(
-                    new UserRole
-                    {
-                        FkUserId = dto.UserId,
-                        FkRoleId = dto.RoleId
-                    });
+                // No role -> INSERT
+                    await _context.UserRoles.AddAsync(new UserRole
+                    {FkUserId = dto.UserId,FkRoleId = dto.RoleId });
             }
 
-            return await _context.SaveChangesAsync() > 0;
+             // CLIENT INSERT / UPDATE
+
+            if (dto.ClientId.HasValue)
+            {
+                user.FkClientId = dto.ClientId.Value;
+            }
+             // SAVE
+           return await _context.SaveChangesAsync() > 0;
         }
         #endregion
+
+        //public async Task<int?> GetUserClientIdAsync(int userId)
+        //{
+        //   var GetUserClientId = await _context.Users
+        //        .Where(x => x.UserId == userId)
+        //        .Select(x => x.FkClientId)
+        //        .FirstOrDefaultAsync();
+
+        //    return GetUserClientId;
+        //}
+        public async Task<int?> GetUserClientIdAsync(int userId)
+        {
+            var user = await _context.Users
+                .Where(x => x.UserId == userId)
+                .Select(x => new
+                {
+                    x.UserId,
+                    x.FkClientId
+                })
+                .FirstOrDefaultAsync();
+
+            if (user == null)
+                return null;
+
+            return user.FkClientId;
+        }
         #region Commented AssignRole only Insert Logic
         //public async Task<bool> AssignRoleAsync(AssignRoleDto dto)
         //{
@@ -190,8 +218,8 @@ namespace CustomerManagementSystemAPI.Data.Repository
 
                     IsActive = u.IsActive ?? false,
 
-                    ClientType = u.FkClient != null
-                        ? u.FkClient.ClientType
+                    clientName = u.FkClient != null
+                        ? u.FkClient.ClientName
                         : "N/A",
 
                     Roles = u.UserRoles.Select(ur => new UserRoleDto
@@ -201,7 +229,7 @@ namespace CustomerManagementSystemAPI.Data.Repository
                         RoleId = ur.FkRoleId,
 
                         RoleName = ur.FkRole.RoleName
-
+                            
                     }).ToList()
 
                 })

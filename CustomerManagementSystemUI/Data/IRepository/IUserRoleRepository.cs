@@ -16,5 +16,8 @@ namespace CustomerManagementSystemUI.Data.IRepository
         Task<bool> AssignRoleAsync(AssignRoleDto dto);
 
         Task<bool> RemoveRoleAsync(int userRoleId);
+        //Task<int?> GetUserClientIdAsync(int userId);
+        Task<UserClientDto?> GetUserClientAsync(int userId);
+
     }
 }

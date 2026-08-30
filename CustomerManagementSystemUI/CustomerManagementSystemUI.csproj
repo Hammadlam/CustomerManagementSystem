@@ -14,7 +14,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Content Remove="wwwroot\js\ui_js\client.js" />
+  </ItemGroup>
+
+  <ItemGroup>
     <None Include="wwwroot\js\ui_js\EmployeeAttendance.js" />
+    <None Include="wwwroot\js\ui_js\client.js" />
     <None Include="wwwroot\js\ui_js\Home.js" />
     <None Include="wwwroot\js\ui_js\Users.js" />
   </ItemGroup>

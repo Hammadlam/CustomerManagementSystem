@@ -40,6 +40,18 @@ namespace CustomerManagementSystemAPI.Controllers
             //return result ? Ok("Role assigned.") : BadRequest("Already assigned or invalid.");
         }
 
+        [HttpGet("user-client/{userId}")]
+        public async Task<IActionResult> GetUserClient(int userId)
+        {
+            var clientId = await _repo.GetUserClientIdAsync(userId);
+            return Ok(new
+            {
+                hasClient = clientId.HasValue,
+                clientId = clientId
+            });
+            //return Ok(clientId);
+        }
+
         [HttpDelete("remove/{userRoleId}")]
         public async Task<IActionResult> Remove(int userRoleId)
         {

@@ -10,6 +10,7 @@ namespace CustomerManagementSystemAPI.Data.IRepository
         Task<bool> AssignRoleAsync(AssignRoleDto dto);
         Task<bool> RemoveRoleAsync(int userRoleId);
         Task<List<UserListDto>> GetAllUsersWithRolesAsync();
+        Task<int?> GetUserClientIdAsync(int userId);
         //Task<IEnumerable<EmployeeListDto>> GetAllEmployeesAsync();
     }
 

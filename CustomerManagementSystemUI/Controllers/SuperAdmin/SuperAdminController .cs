@@ -19,6 +19,11 @@ namespace CustomerManagementSystemUI.Controllers.SuperAdmin
 
         public IActionResult SuperAdmin()
         {
+            var userId = HttpContext.Session.GetInt32("UserId");
+
+            if (userId == null)
+                return RedirectToAction("Login", "Account");
+
             return View();
         }
 
@@ -43,6 +48,39 @@ namespace CustomerManagementSystemUI.Controllers.SuperAdmin
             var result = await _repo.AssignRoleAsync(dto);
 
             return Json(new { success = result });
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetMyClient()
+        {
+            var userId = HttpContext.Session.GetInt32("UserId");
+
+            if (!userId.HasValue)
+            {
+                return Json(new
+                {
+                    success = false,
+                    message = "User session expired."
+                });
+            }
+
+            var result = await _repo.GetUserClientAsync(userId.Value);
+
+            if (result == null)
+            {
+                return Json(new
+                {
+                    success = false,
+                    message = "Unable to check client."
+                });
+            }
+
+            return Json(new
+            {
+                success = true,
+                hasClient = result.HasClient,
+                clientId = result.ClientId
+            });
         }
 
         [HttpDelete]

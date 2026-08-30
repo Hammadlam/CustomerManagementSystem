@@ -51,6 +51,7 @@ namespace CustomerManagementSystemUI.Data.Repository
                 .ReadFromJsonAsync<bool>();
         }
 
+
         //public async Task<bool> AssignRoleAsync(AssignRoleDto dto)
         //{
         //    var client = _api.CreateClient();
@@ -63,7 +64,22 @@ namespace CustomerManagementSystemUI.Data.Repository
 
         //    return response.IsSuccessStatusCode;
         //}
-            #endregion
+        #endregion
+
+        #region GET USER CLIENT ID
+        public async Task<UserClientDto?> GetUserClientAsync(int userId)
+        {
+            var client = _api.CreateClient();
+
+            var response = await client.GetAsync( $"{ApiUtility.BaseUrl}userrole/user-client/{userId}");
+
+            if (!response.IsSuccessStatusCode)
+                return null;
+
+            return await response.Content
+                .ReadFromJsonAsync<UserClientDto>();
+        }
+        #endregion
 
         public async Task<List<UserRoleDto>> GetAllAsync()
         {
