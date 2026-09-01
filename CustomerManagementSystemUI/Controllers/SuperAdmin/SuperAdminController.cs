@@ -16,13 +16,14 @@ namespace CustomerManagementSystemUI.Controllers.SuperAdmin
             _repo = repo;
             _roleRepo = roleRepo;
         }
-
+        [Authorize]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
         public IActionResult SuperAdmin()
         {
             var userId = HttpContext.Session.GetInt32("UserId");
 
             if (userId == null)
-                return RedirectToAction("Login", "Account");
+                return RedirectToAction("SignIn", "Users");
 
             return View();
         }

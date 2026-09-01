@@ -90,6 +90,197 @@ namespace CustomerManagementSystemAPI.Data.Repository
         }
         #endregion
 
+        #region GetAdminDashboardData
+        public async Task<List<UserListDto>> GetAdminDashboardDataAsync(int userId)
+        {
+            var clientId = await _context.Users
+                .Where(u => u.UserId == userId)
+                .Select(u => u.FkClientId)
+                .FirstOrDefaultAsync();
+
+            if (!clientId.HasValue)
+                return new List<UserListDto>();
+
+            var result = await _context.Users
+
+                .Where(u =>
+                    u.FkClientId == clientId &&
+                    u.IsSuperAdmin != true
+                )
+
+                .Include(u => u.UserRoles)
+                    .ThenInclude(ur => ur.FkRole)
+
+                .Include(u => u.FkClient)
+
+                .Select(u => new UserListDto
+                {
+                    UserId = u.UserId,
+
+                    UserName = u.UserName,
+
+                    UserEmail = u.UserEmail,
+
+                    IsActive = u.IsActive ?? false,
+
+                    clientName = u.FkClient != null
+                        ? u.FkClient.ClientName
+                        : "N/A",
+
+                    Roles = u.UserRoles
+                        .Select(ur => new UserRoleDto
+                        {
+                            UserRoleId = ur.UserRoleId,
+                            RoleId = ur.FkRoleId,
+                            RoleName = ur.FkRole.RoleName
+                        })
+                        .ToList()
+                })
+
+                .ToListAsync();
+
+            return result;
+        }
+        #endregion
+
+        #region Commented Old UpdateAdminUserAsync
+        //public async Task<bool> UpdateAdminUserAsync(int adminUserId, AdminUpdateUserDto dto)
+        //{
+        //    // Logged-in Admin ka client
+        //    var adminClientId = await _context.Users
+
+        //        .Where(u => u.UserId == adminUserId)
+
+        //        .Select(u => u.FkClientId)
+
+        //        .FirstOrDefaultAsync();
+
+
+        //    if (!adminClientId.HasValue)
+        //        return false;
+
+
+        //    // Target user
+        //    var user = await _context.Users
+
+        //        .FirstOrDefaultAsync(u =>
+        //            u.UserId == dto.UserId);
+
+
+        //    if (user == null)
+        //        return false;
+
+        //    if (user.FkClientId != adminClientId)
+        //        return false;
+
+        //    if (user.IsSuperAdmin == true)
+        //        return false;
+
+
+        //    // USER TABLE
+        //    user.UserName = dto.UserName;
+
+        //    user.UserEmail = dto.UserEmail;
+
+        //    //user.IsActive = dto.IsActive;
+
+
+        //    // ROLE
+        //    var existingRole = await _context.UserRoles
+
+        //        .FirstOrDefaultAsync(ur =>
+        //            ur.FkUserId == dto.UserId);
+
+
+        //    if (dto.RoleId.HasValue)
+        //    {
+        //        // Optional: prevent Admin assigning SuperAdmin role
+        //        var role = await _context.Roles
+        //            .FirstOrDefaultAsync(r =>
+        //                r.RoleId == dto.RoleId.Value);
+
+        //        if (role == null)
+        //            return false;
+
+        //        if (role.RoleName == "SuperAdmin")
+        //            return false;
+
+
+        //        if (existingRole != null)
+        //        {
+        //            existingRole.FkRoleId =
+        //                dto.RoleId.Value;
+        //        }
+        //        else
+        //        {
+        //            await _context.UserRoles.AddAsync(
+        //                new UserRole
+        //                {
+        //                    FkUserId = dto.UserId,
+        //                    FkRoleId = dto.RoleId.Value
+        //                });
+        //        }
+        //    }
+        //    else
+        //    {
+        //        if (existingRole != null)
+        //        {
+        //            _context.UserRoles.Remove(existingRole);
+        //        }
+        //    }
+
+
+        //    return await _context.SaveChangesAsync() > 0;
+        //}
+
+        #endregion
+
+        #region UpdateAdminUserAsync
+        public async Task<bool> UpdateAdminUserAsync(int adminUserId,AdminUpdateUserDto dto)
+        {
+            var adminClientId = await _context.Users
+
+                .Where(u => u.UserId == adminUserId)
+
+                .Select(u => u.FkClientId)
+
+                .FirstOrDefaultAsync();
+
+
+            if (!adminClientId.HasValue)
+                return false;
+
+
+            var user = await _context.Users
+
+                .FirstOrDefaultAsync(u =>
+                    u.UserId == dto.UserId);
+
+
+            if (user == null)
+                return false;
+
+            if (user.FkClientId != adminClientId)
+                return false;
+
+
+            if (user.IsSuperAdmin == true)
+                return false;
+
+            // USER UPDATE
+            user.UserName = dto.UserName;
+
+            user.UserEmail = dto.UserEmail;
+
+            user.IsActive = dto.IsActive;
+
+
+
+            return await _context.SaveChangesAsync() > 0;
+        }
+        #endregion
+
+        #region GetUserClientId
         //public async Task<int?> GetUserClientIdAsync(int userId)
         //{
         //   var GetUserClientId = await _context.Users
@@ -99,6 +290,7 @@ namespace CustomerManagementSystemAPI.Data.Repository
 
         //    return GetUserClientId;
         //}
+
         public async Task<int?> GetUserClientIdAsync(int userId)
         {
             var user = await _context.Users
@@ -115,6 +307,8 @@ namespace CustomerManagementSystemAPI.Data.Repository
 
             return user.FkClientId;
         }
+        #endregion
+
         #region Commented AssignRole only Insert Logic
         //public async Task<bool> AssignRoleAsync(AssignRoleDto dto)
         //{
@@ -131,6 +325,7 @@ namespace CustomerManagementSystemAPI.Data.Repository
         //    return await _context.SaveChangesAsync() > 0;
         //}
         #endregion
+
 
         #region RemoveRole
         public async Task<bool> RemoveRoleAsync(int userRoleId)

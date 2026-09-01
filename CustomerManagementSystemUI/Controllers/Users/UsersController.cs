@@ -5,6 +5,9 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
 using System.Text;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using System.Security.Claims;
 
 namespace CustomerManagementSystemUI.Controllers.Users
 {
@@ -22,9 +25,22 @@ namespace CustomerManagementSystemUI.Controllers.Users
             return View();
         }
         [AllowAnonymous]
+        [ResponseCache(NoStore =true, Location = ResponseCacheLocation.None)]
         public IActionResult SignIn()
         {
             return View();
+        }
+
+        //[AllowAnonymous]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Logout()
+        {
+            HttpContext.Session.Clear();
+
+            await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+
+            return RedirectToAction("SignIn", "Users");
         }
         #region Commented SignIn Method
         //[AllowAnonymous]
@@ -71,7 +87,7 @@ namespace CustomerManagementSystemUI.Controllers.Users
         //    }
         //}
         #endregion
-
+        
         [AllowAnonymous]
         [HttpPost]
         public async Task<IActionResult> SignIn(Login loginVM)
@@ -79,6 +95,7 @@ namespace CustomerManagementSystemUI.Controllers.Users
             try
             {
                 var client = new HttpClient();
+
                 var content = new StringContent(
                     JsonConvert.SerializeObject(loginVM),
                     Encoding.UTF8,
@@ -86,43 +103,94 @@ namespace CustomerManagementSystemUI.Controllers.Users
                 );
 
                 var response = await client.PostAsync(
-                    $"{ApiUtility.BaseUrl}users/login-log", content
+                    $"{ApiUtility.BaseUrl}users/login-log",
+                    content
                 );
 
                 var responseContent = await response.Content.ReadAsStringAsync();
 
                 if (response.IsSuccessStatusCode)
                 {
-                    var result = JsonConvert.DeserializeObject<LoginResponse>(responseContent);
+                    var result =
+                        JsonConvert.DeserializeObject<LoginResponse>(responseContent);
 
                     if (result != null && result.success)
                     {
+                        // JWT token for API calls
                         HttpContext.Session.SetString("JWToken", result.token);
-                        HttpContext.Session.SetInt32("UserId", result.userId);
+
+                        HttpContext.Session.SetInt32(
+                            "UserId",
+                            result.userId
+                        );
 
                         string redirectUrl;
                         string assignedRole;
 
-                        bool isAdmin = result.roles != null && result.roles.Contains("Admin");
-                        bool isSuperAdmin = result.roles != null && result.roles.Contains("SuperAdmin");
+                        bool isAdmin =
+                            result.roles != null &&
+                            result.roles.Contains("Admin");
 
-                        if (isAdmin && !isSuperAdmin)                          // IsAdmin = 1, IsSuperAdmin=0
+                        bool isSuperAdmin =
+                            result.roles != null &&
+                            result.roles.Contains("SuperAdmin");
+
+                        if (isAdmin && !isSuperAdmin)
                         {
                             assignedRole = string.Join(",", result.roles);
                             redirectUrl = Url.Action("Admin", "Admin");
                         }
-                        else if (isSuperAdmin && !isAdmin)  // IsAdmin=0, IsSuperAdmin=1
+                        else if (isSuperAdmin && !isAdmin)
                         {
                             assignedRole = string.Join(",", result.roles);
                             redirectUrl = Url.Action("SuperAdmin", "SuperAdmin");
                         }
-                        else        // both false for normal user
+                        else
                         {
                             assignedRole = string.Join(",", result.roles);
-                             redirectUrl = Url.Action("Home", "Home");
+                            redirectUrl = Url.Action("Home", "Home");
                         }
 
-                        HttpContext.Session.SetString("Role", assignedRole);
+                        HttpContext.Session.SetString(
+                            "Role",
+                            assignedRole
+                        );
+
+                        // -----------------------------
+                        // Create UI Authentication Cookie
+                        // -----------------------------
+
+                        var claims = new List<Claim>
+                    {
+                        new Claim(
+                            ClaimTypes.NameIdentifier,
+                            result.userId.ToString()
+                        )
+                    };
+
+                        if (result.roles != null)
+                        {
+                            foreach (var role in result.roles)
+                            {
+                                claims.Add(
+                                    new Claim(ClaimTypes.Role, role)
+                                );
+                            }
+                        }
+
+                        var claimsIdentity = new ClaimsIdentity(
+                            claims,
+                            CookieAuthenticationDefaults.AuthenticationScheme
+                        );
+
+                        var claimsPrincipal = new ClaimsPrincipal(
+                            claimsIdentity
+                        );
+
+                        await HttpContext.SignInAsync(
+                            CookieAuthenticationDefaults.AuthenticationScheme,
+                            claimsPrincipal
+                        );
 
                         return Json(new
                         {
@@ -132,21 +200,34 @@ namespace CustomerManagementSystemUI.Controllers.Users
                         });
                     }
 
-                    return Json(new { success = false, message = "Invalid login" });
-                }
-                else
-                {
-                    var errorResult = JsonConvert.DeserializeObject<dynamic>(responseContent);
                     return Json(new
                     {
                         success = false,
-                        message = (string)(errorResult?.message ?? "Login failed")
+                        message = "Invalid login"
+                    });
+                }
+                else
+                {
+                    var errorResult =
+                        JsonConvert.DeserializeObject<dynamic>(
+                            responseContent
+                        );
+
+                    return Json(new
+                    {
+                        success = false,
+                        message =
+                            (string)(errorResult?.message ?? "Login failed")
                     });
                 }
             }
             catch (Exception ex)
             {
-                return Json(new { success = false, message = "Internal Error: " + ex.Message });
+                return Json(new
+                {
+                    success = false,
+                    message = "Internal Error: " + ex.Message
+                });
             }
         }
 

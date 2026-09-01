@@ -17,7 +17,7 @@
         {
             var client = _factory.CreateClient("API");
 
-            var token = _httpContextAccessor.HttpContext?.Session.GetString("JWT");
+            var token = _httpContextAccessor.HttpContext?.Session.GetString("JWToken");
 
             if (!string.IsNullOrEmpty(token))
             {

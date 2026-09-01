@@ -19,5 +19,10 @@ namespace CustomerManagementSystemUI.Data.IRepository
         //Task<int?> GetUserClientIdAsync(int userId);
         Task<UserClientDto?> GetUserClientAsync(int userId);
 
+        Task<List<UserListDto>> GetAdminDashboardDataAsync(int userId);
+
+        // Task<bool> UpdateAdminUserAsync(int adminUserId, AdminUpdateUserDto dto);
+
+        Task<bool> UpdateAdminUserAsync(int adminUserId, AdminUpdateUserDto dto);
     }
 }

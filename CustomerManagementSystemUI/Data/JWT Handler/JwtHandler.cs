@@ -13,7 +13,7 @@ namespace CustomerManagementSystemUI.Data.JWT_Handler
 
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
-            var token = _httpContext.HttpContext.Session.GetString("JWT");
+            var token = _httpContext.HttpContext.Session.GetString("JWToken");
 
             if (!string.IsNullOrEmpty(token))
             {

@@ -14,6 +14,29 @@
     <script src="~/js/ui_js/dynamic_menu.js"></script>
 
     @await RenderSectionAsync("Styles", required: false)
+
+    <style>
+            .logout-wrapper {
+                display: flex;
+                justify-content: flex-end;
+                padding: 5px 15px 0 15px;
+            }
+
+            .logout-btn {
+                background: none;
+                border: none;
+                padding: 0;
+                margin: 0;
+                color: red;
+                font-size: 12px;
+                cursor: pointer;
+            }
+
+                .logout-btn:hover {
+                    color: darkred;
+                    text-decoration: underline;
+                }
+    </style>
 </head>
 <body>
     <!-- Preloader -->
@@ -23,39 +46,30 @@
 
     <!-- Sidebar -->
     <aside class="sidebar-nav-wrapper">
+        
         <div class="navbar-logo">
             <a asp-controller="Home" asp-action="Index">
                 <img src="~/images/logo/logo.svg" alt="logo" />
             </a>
         </div>
         <nav class="sidebar-nav">
+
+            <div class="logout-wrapper">
+                <form asp-controller="Users" asp-action="Logout" method="post">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="logout-btn">
+                        Logout
+                    </button>
+                </form>
+            </div>
+
            <ul id="dynamicMenu">
             
            </ul>
 
-           @*  <ul>
-                <li class="nav-item">
-                    <a asp-controller="Home" asp-action="Home">
-                        <span class="icon">
-                            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <!-- SVG Path -->
-                            </svg>
-                        </span>
-                        <span class="text">Dashboard</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a asp-controller="EmployeeAttendance" asp-action="EmployeeAttendance">
-                        <span class="icon">
-                            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <!-- SVG Path -->
-                            </svg>  
-                        </span>
-                        <span class="text">Attendance</span>
-                    </a>
-                </li>
-            </ul> *@
         </nav>
+
+       
     </aside>
     <div class="overlay"></div>
 

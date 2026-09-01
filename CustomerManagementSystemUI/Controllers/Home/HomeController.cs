@@ -1,4 +1,5 @@
 ﻿using CustomerManagementSystemUI.Data.IRepository;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CustomerManagementSystemUI.Controllers.Home
@@ -10,6 +11,8 @@ namespace CustomerManagementSystemUI.Controllers.Home
         {
             _UserRepo = UserRepo;
         }
+        [Authorize]
+        [ResponseCache(NoStore = true,Location = ResponseCacheLocation.None)]
         public async Task<IActionResult> Home()
         {
             var token = HttpContext.Session.GetString("JWToken");
