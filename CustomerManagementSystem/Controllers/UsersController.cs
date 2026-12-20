@@ -2,6 +2,7 @@
 using CustomerManagementSystemAPI.Helpers;
 using CustomerManagementSystemAPI.Models;
 using CustomerManagementSystemAPI.Models.DTO;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -23,7 +24,7 @@ namespace CustomerManagementSystemAPI.Controllers
         public async Task<IActionResult> GetUsers()
         {
             var users = await _userRepository.GetAllUsersAsync();
-            return Ok(users);
+             return Ok(users);
         }
 
         // GET: api/users/{id}
@@ -62,7 +63,7 @@ namespace CustomerManagementSystemAPI.Controllers
             return Ok(new { message = "User deleted successfully" });
         }
 
-      
+        [AllowAnonymous]
         [HttpPost("login-log")]
         public async Task<IActionResult> AddLogin([FromBody] LoginDto login, [FromServices] TokenGenerator tokenGen)
         {

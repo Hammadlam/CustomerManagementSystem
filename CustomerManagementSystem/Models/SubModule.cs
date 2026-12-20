@@ -23,5 +23,7 @@ public partial class SubModule
 
     public virtual Module FkModule { get; set; } = null!;
 
+    public virtual ICollection<RoleModulePermission> RoleModulePermissions { get; set; } = new List<RoleModulePermission>();
+
     public virtual ICollection<UserModulePermission> UserModulePermissions { get; set; } = new List<UserModulePermission>();
 }

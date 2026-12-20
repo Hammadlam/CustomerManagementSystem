@@ -8,6 +8,7 @@ public partial class UserModulePermissionDto
     public int PermissionId { get; set; }
 
     public int FkUserId { get; set; }
+    public string FkEmployeeCode { get; set; } = null!;
 
     public int FkModuleId { get; set; }
 

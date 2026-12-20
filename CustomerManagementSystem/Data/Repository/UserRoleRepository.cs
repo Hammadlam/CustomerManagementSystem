@@ -394,45 +394,49 @@ namespace CustomerManagementSystemAPI.Data.Repository
         #endregion
 
         #region Commented GetAllUsersWithRolesAsync from users table
-        public async Task<List<UserListDto>> GetAllUsersWithRolesAsync()
-        {
-            var result = await _context.Users
 
-                .Include(u => u.UserRoles)
-                .ThenInclude(ur => ur.FkRole)
+        //20_sept_2026 Code
+        //async Task<List<UserListDto>> GetAllUsersWithRolesAsync()
+        //{
+        //    var result = await _context.Users
 
-                .Include(u => u.FkClient)
+        //        .Include(u => u.UserRoles)
+        //        .ThenInclude(ur => ur.FkRole)
 
-                .Select(u => new UserListDto
-                {
-                    UserId = u.UserId,
+        //        .Include(u => u.FkClient)
 
-                    UserName = u.UserName,
+        //        .Select(u => new UserListDto
+        //        {
+        //            UserId = u.UserId,
 
-                    UserEmail = u.UserEmail,
+        //            UserName = u.UserName,
 
-                    IsActive = u.IsActive ?? false,
+        //            UserEmail = u.UserEmail,
 
-                    clientName = u.FkClient != null
-                        ? u.FkClient.ClientName
-                        : "N/A",
+        //            IsActive = u.IsActive ?? false,
 
-                    Roles = u.UserRoles.Select(ur => new UserRoleDto
-                    {
-                        UserRoleId = ur.UserRoleId,
+        //            clientName = u.FkClient != null
+        //                ? u.FkClient.ClientName
+        //                : "N/A",
 
-                        RoleId = ur.FkRoleId,
 
-                        RoleName = ur.FkRole.RoleName
-                            
-                    }).ToList()
+        //            Roles = u.UserRoles.Select(ur => new UserRoleDto
+        //            {
+        //                UserRoleId = ur.UserRoleId,
 
-                })
+        //                RoleId = ur.FkRoleId,
 
-                .ToListAsync();
+        //                RoleName = ur.FkRole.RoleName
 
-            return result;
-        }
+        //            }).ToList()
+
+        //        })
+
+        //        .ToListAsync();
+
+        //    return result;
+        //} //***********ENDED******
+
         //public async Task<IEnumerable<UserListDto>> GetAllUsersWithRolesAsync()
         //{
         //    var result = await _context.Users
@@ -450,6 +454,47 @@ namespace CustomerManagementSystemAPI.Data.Repository
         //  }).ToListAsync();
         //    return result;
         //}
+        public async Task<List<UserListDto>> GetAllUsersWithRolesAsync()
+        {
+            return await _context.Users
+
+                .Include(u => u.UserRoles)
+                    .ThenInclude(ur => ur.FkRole)
+
+                .Include(u => u.FkClient)
+
+                //.Include(u => u.Employee)
+
+                .Select(u => new UserListDto
+                {
+                    UserId = u.UserId,
+
+                    UserName = u.UserName,
+
+                    UserEmail = u.UserEmail,
+
+                    IsActive = u.IsActive ?? false,
+
+                    clientName = u.FkClient != null
+                        ? u.FkClient.ClientName
+                        : "N/A",
+
+                    EmployeeCode = _context.Employees
+                    .Where(e => e.FkUserId == u.UserId)
+                    .Select(e => e.EmployeeCode)
+                    .FirstOrDefault(),
+
+                    Roles = u.UserRoles
+                        .Select(ur => new UserRoleDto
+                        {
+                            UserRoleId = ur.UserRoleId,
+                            RoleId = ur.FkRoleId,
+                            RoleName = ur.FkRole.RoleName
+                        })
+                        .ToList()
+                })
+                .ToListAsync();
+        }
         #endregion
     }
 }

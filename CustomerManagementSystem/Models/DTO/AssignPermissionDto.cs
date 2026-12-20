@@ -8,6 +8,8 @@
         public int ModuleId { get; set; }
 
         public int SubModuleId { get; set; }
-    }
+        public bool IsAssigned { get; set; }
+    
+}
 
 }

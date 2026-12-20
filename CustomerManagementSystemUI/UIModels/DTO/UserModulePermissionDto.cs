@@ -9,6 +9,9 @@ public partial class UserModulePermissionDto
 
     public int FkUserId { get; set; }
 
+    public string FkEmployeeCode { get; set; }
+       = string.Empty;
+
     public int FkModuleId { get; set; }
 
     public int FkSubModuleId { get; set; }

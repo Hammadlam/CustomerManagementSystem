@@ -41,6 +41,8 @@ public partial class ManagementSystemDbContext : DbContext
 
     public virtual DbSet<Role> Roles { get; set; }
 
+    public virtual DbSet<RoleModulePermission> RoleModulePermissions { get; set; }
+
     public virtual DbSet<SubModule> SubModules { get; set; }
 
     public virtual DbSet<User> Users { get; set; }
@@ -50,7 +52,7 @@ public partial class ManagementSystemDbContext : DbContext
     public virtual DbSet<UserRole> UserRoles { get; set; }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-  => optionsBuilder.UseSqlServer("Data Source=localhost;Initial Catalog=CustomerManagementSystem;Integrated Security=True;Trust Server Certificate=True");
+       => optionsBuilder.UseSqlServer("Data Source=localhost;Initial Catalog=CustomerManagementSystem;Integrated Security=True;Trust Server Certificate=True");
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -327,6 +329,30 @@ public partial class ManagementSystemDbContext : DbContext
             entity.Property(e => e.RoleName)
                 .HasMaxLength(50)
                 .IsUnicode(false);
+        });
+
+        modelBuilder.Entity<RoleModulePermission>(entity =>
+        {
+            entity.HasKey(e => e.PermissionId).HasName("PK__RoleModu__EFA6FB2F72F827F4");
+
+            entity.HasIndex(e => new { e.FkRoleId, e.FkModuleId, e.FkSubModuleId }, "UQ_RoleModulePermissions").IsUnique();
+
+            entity.Property(e => e.AssignedAt).HasColumnType("datetime");
+
+            entity.HasOne(d => d.FkModule).WithMany(p => p.RoleModulePermissions)
+                .HasForeignKey(d => d.FkModuleId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_RoleModulePermissions_Modules");
+
+            entity.HasOne(d => d.FkRole).WithMany(p => p.RoleModulePermissions)
+                .HasForeignKey(d => d.FkRoleId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_RoleModulePermissions_Roles");
+
+            entity.HasOne(d => d.FkSubModule).WithMany(p => p.RoleModulePermissions)
+                .HasForeignKey(d => d.FkSubModuleId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_RoleModulePermissions_SubModules");
         });
 
         modelBuilder.Entity<SubModule>(entity =>

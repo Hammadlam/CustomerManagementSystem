@@ -20,7 +20,7 @@ builder.Services.AddAntiforgery(options => {
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(options =>
 {
-    options.IdleTimeout = TimeSpan.FromMinutes(30);
+    options.IdleTimeout = TimeSpan.FromMinutes(60);
     options.Cookie.HttpOnly = true;
     options.Cookie.IsEssential = true;
 });
@@ -55,6 +55,9 @@ builder.Services.AddAuthentication(options =>
 {
     options.LoginPath = "/Users/SignIn";
     options.AccessDeniedPath = "/Users/SignIn";
+
+    options.ExpireTimeSpan = TimeSpan.FromMinutes(60);
+    options.SlidingExpiration = false;
 })
 .AddJwtBearer(JwtBearerDefaults.AuthenticationScheme, options =>
 {
@@ -86,8 +89,6 @@ builder.Services.AddHttpClient<IUserRepository, UserRepository>(client =>
 //    client.Timeout = TimeSpan.FromSeconds(60);
 //})
 //.AddHttpMessageHandler<JwtHandler>();
-
-// ---------------- API SERVICE ----------------
 builder.Services.AddScoped<ApiService>();
 
 // ---------------- REPOSITORIES ----------------
@@ -97,6 +98,8 @@ builder.Services.AddScoped<IUserRoleRepository, UserRoleRepository>();
 builder.Services.AddScoped<IRoleRepository, RoleRepository>();
 builder.Services.AddScoped<IUserPermissionRepository, UserPermissionRepository>();
 builder.Services.AddScoped<IClientRepository,ClientRepository>();
+builder.Services.AddScoped<IRoleModulePermissionRepository,RoleModulePermissionRepository>();
+
 var app = builder.Build();
 
 if (!app.Environment.IsDevelopment())

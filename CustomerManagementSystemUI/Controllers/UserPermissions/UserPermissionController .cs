@@ -1,4 +1,6 @@
-﻿using CustomerManagementSystemUI.Data.IRepository;
+﻿using CustomerManagementSystemUI.Data.APIUtility;
+using CustomerManagementSystemUI.Data.IRepository;
+using CustomerManagementSystemUI.Models.DTO;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CustomerManagementSystemUI.Controllers.UserPermissions
@@ -32,10 +34,47 @@ namespace CustomerManagementSystemUI.Controllers.UserPermissions
             //    result,
             //    "application/json");
         }
-
-        public IActionResult Index()
+        [HttpGet]
+        public async Task<IActionResult> GetModuleTree()
         {
-            return View();
+            var result = await _repo.GetModuleTreeAsync();
+
+            return Content(result, "application/json");
+        }
+        [HttpGet]
+        public async Task<IActionResult> GetByUser(int userId)
+        {
+            if (userId <= 0)
+                return BadRequest();
+
+            var result =
+                await _repo.GetByUserAsync(userId);
+
+            return Content(
+                result,
+                "application/json");
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Assign( [FromBody] UserModulePermissionDto dto)
+        {
+            var result =
+                await _repo.AssignPermissionAsync(dto);
+
+            return Content(
+                result,
+                "application/json");
+        }
+
+        [HttpDelete]
+        public async Task<IActionResult> Remove(int id)
+        {
+            var result =
+                await _repo.RemovePermissionAsync(id);
+
+            return Content(
+                result,
+                "application/json");
         }
     }
 }

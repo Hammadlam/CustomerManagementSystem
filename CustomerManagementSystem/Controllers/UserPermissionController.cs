@@ -43,7 +43,13 @@ namespace CustomerManagementSystemAPI.Controllers
 
             return Ok(result);
         }
+        [HttpGet("module-tree")]
+        public async Task<IActionResult> GetModuleTree()
+        {
+            var result = await _repo.GetModuleTreeAsync();
 
+            return Ok(result);
+        }
         [HttpDelete("remove/{id}")]
         public async Task<IActionResult> Remove(int id)
         {

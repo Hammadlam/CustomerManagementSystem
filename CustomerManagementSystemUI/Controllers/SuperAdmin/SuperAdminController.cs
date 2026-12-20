@@ -8,7 +8,7 @@ namespace CustomerManagementSystemUI.Controllers.SuperAdmin
     //[Authorize(Roles = "SuperAdmin")]
     public class SuperAdminController : Controller
     {
-        private readonly IUserRoleRepository _repo;
+        private readonly IUserRoleRepository _repo;  
         private readonly IRoleRepository _roleRepo;
 
         public SuperAdminController(IUserRoleRepository repo,IRoleRepository roleRepo)
@@ -72,7 +72,7 @@ namespace CustomerManagementSystemUI.Controllers.SuperAdmin
                 return Json(new
                 {
                     success = false,
-                    message = "Unable to check client."
+                    message = "Unalbe to check client."
                 });
             }
 

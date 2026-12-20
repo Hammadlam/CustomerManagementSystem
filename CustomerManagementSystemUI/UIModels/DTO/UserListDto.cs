@@ -7,7 +7,7 @@
         public string UserEmail { get; set; }
         public bool IsActive { get; set; }
         public string ClientName { get; set; }  // "School" | "Company"
-        //public List<string> Roles { get; set; } = new();
+        public string? EmployeeCode { get; set; }
         public List<UserRoleDto> Roles { get; set; } = new();
 
     }

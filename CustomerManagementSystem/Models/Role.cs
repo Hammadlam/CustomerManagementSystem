@@ -9,5 +9,7 @@ public partial class Role
 
     public string RoleName { get; set; } = null!;
 
+    public virtual ICollection<RoleModulePermission> RoleModulePermissions { get; set; } = new List<RoleModulePermission>();
+
     public virtual ICollection<UserRole> UserRoles { get; set; } = new List<UserRole>();
 }

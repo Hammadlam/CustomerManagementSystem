@@ -12,6 +12,11 @@ namespace CustomerManagementSystemAPI.Data.IRepository
         Task<bool> AssignPermissionAsync(AssignPermissionDto dto);
 
         Task<bool> RemovePermissionAsync(int permissionId);
+
+        Task<List<ModulePermissionTreeDto>> GetModuleTreeAsync();
+
+        Task<List<UserModulePermissionDto>>GetByUserIdAsync(int userId);
+
     }
 
 }

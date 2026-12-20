@@ -16,27 +16,99 @@
     @await RenderSectionAsync("Styles", required: false)
 
     <style>
-            .logout-wrapper {
+    .navbar-logo {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 5px 15px;
+        box-sizing: border-box;
+    }
+
+    .navbar-logo a {
+        display: flex;
+        align-items: center;
+        flex-shrink: 0;
+    }
+
+    .navbar-logo img {
+        display: block;
+        width: auto;
+        height: auto;
+        max-width: 100%;
+    }
+
+    .logout-wrapper {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        flex-shrink: 0;
+    }
+
+    .logout-btn {
+        background: none;
+        border: none;
+        padding: 0;
+        margin: 0;
+        color: red;
+        font-size: 12px;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+
+    .logout-btn:hover {
+        color: darkred;
+        text-decoration: underline;
+    }
+
+            .session-warning-overlay {
+                position: fixed;
+                inset: 0;
+                z-index: 99999;
+                background: rgba(0, 0, 0, 0.65);
                 display: flex;
-                justify-content: flex-end;
-                padding: 5px 15px 0 15px;
+                align-items: center;
+                justify-content: center;
             }
 
-            .logout-btn {
-                background: none;
-                border: none;
-                padding: 0;
-                margin: 0;
-                color: red;
-                font-size: 12px;
-                cursor: pointer;
+            .session-warning-box {
+                background: #fff;
+                width: 420px;
+                max-width: 92%;
+                padding: 30px;
+                border-radius: 12px;
+                text-align: center;
+                box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
             }
 
-                .logout-btn:hover {
-                    color: darkred;
-                    text-decoration: underline;
-                }
-    </style>
+            .session-warning-icon {
+                font-size: 38px;
+                color: #e69b22;
+                margin-bottom: 15px;
+            }
+
+            .session-warning-box h4 {
+                margin-bottom: 12px;
+                font-weight: 600;
+            }
+
+            .session-warning-box p {
+                color: #666;
+                font-size: 14px;
+            }
+
+            .session-countdown {
+                font-size: 34px;
+                font-weight: 700;
+                color: #dc3545;
+                margin: 20px 0;
+            }
+
+            .session-warning-note {
+                margin-bottom: 20px;
+            }
+</style>
+
 </head>
 <body>
     <!-- Preloader -->
@@ -49,12 +121,10 @@
         
         <div class="navbar-logo">
             <a asp-controller="Home" asp-action="Index">
-                <img src="~/images/logo/logo.svg" alt="logo" />
-            </a>
-        </div>
-        <nav class="sidebar-nav">
+                <img src="" @* alt="logo" *@ />
+            </a>    
 
-            <div class="logout-wrapper">
+              <div class="logout-wrapper">
                 <form asp-controller="Users" asp-action="Logout" method="post">
                     @Html.AntiForgeryToken()
                     <button type="submit" class="logout-btn">
@@ -62,6 +132,10 @@
                     </button>
                 </form>
             </div>
+        </div>
+        <nav class="sidebar-nav">
+
+          
 
            <ul id="dynamicMenu">
             
@@ -77,11 +151,56 @@
     <main class="main-wrapper">
         @RenderBody()
     </main>
+    <form id="autoLogoutForm"
+      method="post"
+      action="@Url.Action("Logout", "Users")"
+      style="display:none;">
 
-    <!-- Include your JS files from wwwroot -->
+    @Html.AntiForgeryToken()
+
+    </form>
+
+    <div id="sessionWarningModal" class="session-warning-overlay" style="display:none;">
+        <div class="session-warning-box">
+            <div class="session-warning-icon">
+                <i class="fa-solid fa-clock"></i>
+            </div>
+
+            <h4>Session Timeout Warning</h4>
+
+            <p>
+               Your session will automatically expire when your
+                 60-minute session limit is reached.
+            </p>
+
+            <div class="session-countdown">
+                <span id="sessionCountdown">50:00:00</span>
+            </div>
+
+            <p class="session-warning-note">
+                Move your mouse or press any key to continue working.
+            </p>
+
+            <button type="button" id="continueSessionBtn" class="btn btn-primary">
+                Continue Working
+            </button>
+        </div>
+    </div>
+
     <script src="~/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/main.js"></script>
-     
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <script src="~/js/ui_js/session_timeout.js"
+                asp-append-version="true"></script>
+    }s
+    else
+    {
+        <script>
+            localStorage.removeItem("cmsLastActivity");
+            localStorage.removeItem("cmsSessionStart");
+        </script>
+    }
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

@@ -5,7 +5,7 @@ namespace CustomerManagementSystemUI.Data.IRepository
 {
     public interface IUserPermissionRepository
     {
-        //Task<List<UserMenuDto>> GetUserMenuAsync();
+        Task<string> GetByUserAsync(int userId);
         Task<string> GetAllPermissionsAsync();
 
         Task<string> GetMenuAsync(int userId);
@@ -13,5 +13,6 @@ namespace CustomerManagementSystemUI.Data.IRepository
         Task<string> AssignPermissionAsync(object dto);
 
         Task<string> RemovePermissionAsync(int id);
+        Task<string> GetModuleTreeAsync();
     }
 }

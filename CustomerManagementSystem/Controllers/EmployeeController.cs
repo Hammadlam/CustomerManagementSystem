@@ -19,7 +19,10 @@ namespace CustomerManagementSystemAPI.Controllers
         [HttpGet("list")]
         public async Task<IActionResult> List()
         {
-            return Ok(await _repo.GetAllAsync());
+            var result = await _repo.GetAllAsync();
+
+            return Ok(result);
+            //return Ok(await _repo.GetAllAsync());
         }
 
         [HttpGet("view/{id}")]

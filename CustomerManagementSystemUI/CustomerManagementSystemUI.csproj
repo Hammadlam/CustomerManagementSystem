@@ -15,12 +15,14 @@
 
   <ItemGroup>
     <Content Remove="wwwroot\js\ui_js\client.js" />
+    <Content Remove="wwwroot\js\ui_js\session_timeout.js" />
   </ItemGroup>
 
   <ItemGroup>
     <None Include="wwwroot\js\ui_js\EmployeeAttendance.js" />
     <None Include="wwwroot\js\ui_js\client.js" />
     <None Include="wwwroot\js\ui_js\Home.js" />
+    <None Include="wwwroot\js\ui_js\session_timeout.js" />
     <None Include="wwwroot\js\ui_js\Users.js" />
   </ItemGroup>
 

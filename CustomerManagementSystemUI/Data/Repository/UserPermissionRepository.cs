@@ -1,4 +1,5 @@
-﻿using CustomerManagementSystemUI.Data.APIUtility;
+﻿using CustomerManagementSystemAPI.Models;
+using CustomerManagementSystemUI.Data.APIUtility;
 using CustomerManagementSystemUI.Data.IRepository;
 using CustomerManagementSystemUI.Models.DTO;
 using System.Net.Http.Json;
@@ -15,6 +16,16 @@ namespace CustomerManagementSystemUI.Data.Repository
             _api = api;
         }
 
+        public async Task<string> GetByUserAsync(int userId)
+        {
+            var client = _api.CreateClient();
+
+            var response = await client.GetAsync($"{ApiUtility.BaseUrl}UserPermission/user/{userId}");
+            
+            return await response.Content
+                .ReadAsStringAsync();
+        }
+
         public async Task<string> GetAllPermissionsAsync()
         {
             var client = _api.CreateClient();
@@ -26,7 +37,17 @@ namespace CustomerManagementSystemUI.Data.Repository
             return await response.Content
                 .ReadAsStringAsync();
         }
+        public async Task<string> GetModuleTreeAsync()
+        {
+            var client = _api.CreateClient();
 
+            var response =
+                await client.GetAsync(
+                    $"{ApiUtility.BaseUrl}UserPermission/module-tree");
+
+            return await response.Content
+                .ReadAsStringAsync();
+        }
 
         public async Task<string> GetMenuAsync(int userId)
         {
