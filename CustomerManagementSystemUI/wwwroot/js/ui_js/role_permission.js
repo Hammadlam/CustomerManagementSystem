@@ -715,6 +715,7 @@ async function saveRolePermissions() {
             );
 
             await loadRolePermissions(roleId);
+            location.reload(); 
 
         }
         else {

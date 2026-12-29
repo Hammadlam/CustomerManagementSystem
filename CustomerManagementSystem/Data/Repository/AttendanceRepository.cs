@@ -16,12 +16,20 @@ namespace CustomerManagementSystemAPI.Data.Repository
         #region Mark Attendance
         public async Task<bool> MarkAttendanceAsync(AttendanceMarkDto dto)
         {
-            bool exists = await _context.Attendances
+            //bool exists = await _context.Attendances
 
-                .AnyAsync(x =>
-                    x.FkEmployeeCode == dto.FkEmployeeCode &&
-                    x.AttendanceDate.Value.Date == dto.AttendanceDate.Date);
+            //    .AnyAsync(x =>
+            //        x.FkEmployeeCode == dto.FkEmployeeCode &&
+            //        x.AttendanceDate.Value.Date == dto.AttendanceDate.Date);
+            var attendanceDate = dto.AttendanceDate.Date;
+            var nextDate = attendanceDate.AddDays(1);
 
+            bool exists = await _context.Attendances.AnyAsync(x =>
+                x.FkEmployeeCode == dto.FkEmployeeCode &&
+                x.AttendanceDate.HasValue &&
+                x.AttendanceDate.Value >= attendanceDate &&
+                x.AttendanceDate.Value < nextDate
+            );
             if (exists)
                 return false;
 
@@ -55,8 +63,24 @@ namespace CustomerManagementSystemAPI.Data.Repository
         }
         #endregion
 
-        #region Attendance List
-        public async Task<List<AttendanceListDto>>GetAttendanceListAsync()
+        #region Get Attendance Employees
+
+        public async Task<List<AttendanceListDto>>  GetAttendanceEmployeesAsync(){
+            return await _context.Employees
+                .Where(x => x.IsActive && !x.IsDeleted)
+                .Select(x => new AttendanceListDto
+                {
+                    EmployeeCode = x.EmployeeCode,
+                    EmployeeName = x.FullName
+                })
+                .OrderBy(x => x.EmployeeName)
+                .ToListAsync();
+        }
+
+        #endregion
+
+        #region  Attendance List
+        public async Task<List<AttendanceListDto>> GetAttendanceListAsync()
         {
             return await _context.Attendances
 
@@ -91,11 +115,7 @@ namespace CustomerManagementSystemAPI.Data.Repository
         #endregion
 
         #region Monthly Attendance
-        public async Task<List<MonthlyAttendanceDto>>GetMonthlyAttendanceAsync
-(
-    int month,
-    int year
-)
+        public async Task<List<MonthlyAttendanceDto>>GetMonthlyAttendanceAsync(int month,int year)
         {
             return await _context.Attendances
 
@@ -174,6 +194,114 @@ namespace CustomerManagementSystemAPI.Data.Repository
         }
         #endregion
 
-        // FIX THE ABOVE ERRORS AND ALSO AD THE ATTENDANCE CONTROLLER
+        #region Get Attendance By ID
+
+        public async Task<AttendanceDto?> GetAttendanceByIdAsync(int id)
+        {
+            var result =await _context.Attendances
+                .Where(x => x.AttendanceId == id)
+                .Select(x => new AttendanceDto
+                {
+                    AttendanceId = x.AttendanceId,
+                    FkEmployeeCode = x.FkEmployeeCode,
+                    AttendanceDate = x.AttendanceDate,
+                    Present = x.Present,
+                    Absent = x.Absent,
+                    TimeIn = x.TimeIn,
+                    BreakIn = x.BreakIn,
+                    BreakOut = x.BreakOut,
+                    TimeOut = x.TimeOut,
+                    IsManual = x.IsManual
+                })
+                .FirstOrDefaultAsync();
+
+            return result;
+        }
+
+        #endregion
+
+        #region Add Attendance
+
+        public async Task<(bool Success, string? Error)> AddAttendanceAsync(
+            Attendance attendance)
+        {
+            bool exists = await _context.Attendances.AnyAsync(x =>
+                x.FkEmployeeCode == attendance.FkEmployeeCode &&
+                x.AttendanceDate.HasValue &&
+                x.AttendanceDate.Value.Date ==
+                attendance.AttendanceDate.Value.Date
+            );
+
+            if (exists)
+                return (false, "Attendance already exists for this employee on this date.");
+
+            await _context.Attendances.AddAsync(attendance);
+
+            bool saved = await _context.SaveChangesAsync() > 0;
+
+            return saved
+                ? (true, null)
+                : (false, "Unable to save attendance.");
+        }
+
+        #endregion
+
+        #region Update Attendance
+
+        public async Task<bool> UpdateAttendanceAsync(AttendanceDto dto)
+        {
+            var attendance = await _context.Attendances
+                .FirstOrDefaultAsync(x => x.AttendanceId == dto.AttendanceId);
+
+            if (attendance == null)
+                return false;
+
+            var attendanceDate = (dto.AttendanceDate ?? DateTime.UtcNow).Date;
+
+            bool duplicateExists = await _context.Attendances.AnyAsync(x =>
+                x.AttendanceId != dto.AttendanceId &&
+                x.FkEmployeeCode == dto.FkEmployeeCode &&
+                x.AttendanceDate.HasValue &&
+                x.AttendanceDate.Value.Date == attendanceDate
+            );
+
+            if (duplicateExists)
+                throw new InvalidOperationException(
+                    "Attendance already exists for this employee on this date."
+                );
+
+            attendance.FkEmployeeCode = dto.FkEmployeeCode;
+            attendance.AttendanceDate = attendanceDate;
+            attendance.Present = dto.Present;
+            attendance.Absent = dto.Absent;
+            attendance.TimeIn = dto.TimeIn;
+            attendance.BreakIn = dto.BreakIn;
+            attendance.BreakOut = dto.BreakOut;
+            attendance.TimeOut = dto.TimeOut;
+            attendance.IsManual = dto.IsManual;
+            attendance.UpdatedBy = dto.UpdatedBy;
+            //return await _context.SaveChangesAsync() > 0;
+            await _context.SaveChangesAsync();
+            return true;
+        }
+
+        #endregion
+
+        #region Delete Attendance
+
+        public async Task<bool> DeleteAttendanceAsync(int id)
+        {
+            var attendance = await _context.Attendances
+                .FirstOrDefaultAsync(x => x.AttendanceId == id);
+
+            if (attendance == null)
+                return false;
+
+            _context.Attendances.Remove(attendance);
+
+            return await _context.SaveChangesAsync() > 0;
+        }
+
+        #endregion
     }
 }
